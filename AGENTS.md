@@ -1,8 +1,6 @@
-# CLAUDE.md
+# Project instructions
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-## Project Overview
+## Project overview
 
 A Todo app built with Rails 8.1 and SQLite, designed to run on [ONCE](https://github.com/basecamp/once) as a self-hosted Docker container. The public image is at `ghcr.io/jobenaus/todo-app:latest`.
 
@@ -16,7 +14,7 @@ bin/rails db:prepare                # Create/migrate database
 bin/rails console                   # Rails console
 ```
 
-### Docker Build & Deploy
+### Docker build and deployment
 
 ```bash
 docker build -t todo-app .                          # Build image
@@ -30,7 +28,7 @@ once deploy ghcr.io/jobenaus/todo-app:latest --host <hostname> --disable-tls --e
 once update <hostname>
 ```
 
-### Testing (Playwright)
+### Playwright tests
 
 ```bash
 npm run test:e2e                        # Run all tests (preferred)
@@ -44,7 +42,7 @@ Tests run against `http://todo.localhost` (configured in `playwright.config.ts`)
 
 Single-model Rails app: `Todo` (title:string, completed:boolean). The `TodosController` handles standard CRUD plus a `toggle` action (`PATCH /todos/:id/toggle`). Root route is `todos#index`. Redirects after mutations should use `root_path` (`/`) not `todos_path` (`/todos`) so Playwright `waitForURL("/")` calls work correctly.
 
-### ONCE Compatibility
+### ONCE compatibility
 
 The app satisfies ONCE's container contract:
 - **Port 80**: Puma serves on port 80 (set in Dockerfile CMD)
@@ -55,7 +53,7 @@ The app satisfies ONCE's container contract:
 - **Migrations**: `bin/docker-entrypoint` runs `db:prepare` on server start.
 - **Secret key**: ONCE provides `SECRET_KEY_BASE` automatically.
 
-## Workflow Preferences
+## Workflow preferences
 
 - **Full pipeline in one go**: Build feature, Dockerize, push to ghcr, `once update`, test with Playwright — all in a single session. Don't stop at "it works locally."
 - **Always use ghcr.io**: Never use a local registry. Always push to `ghcr.io/jobenaus/todo-app:latest` and let ONCE pull from there.
